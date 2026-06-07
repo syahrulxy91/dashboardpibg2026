@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Soalan Lazim & Tatacara Perundangan PIBG",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "question": { "type": "string" },
+        "answer": { "type": "string" },
+        "category": { "type": "string", "enum": ["Umum", "Keahlian", "Kewangan", "Pematuhan"] }
+      },
+      "required": ["id", "question", "answer", "category"]
+    },
+    "DocumentItem": {
+      "title": "DocumentItem",
+      "description": "Surat Pekeliling Ikhtisas (SPI) dan Dokumen Kebangsaan KPM",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["Pekeliling", "Undang-Undang", "Panduan", "Rujukan"] },
+        "description": { "type": "string" },
+        "publishDate": { "type": "string" },
+        "fileSize": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "referenceUrl": { "type": "string" },
+        "isPopular": { "type": "boolean" }
+      },
+      "required": ["id", "title", "category", "description", "publishDate", "fileSize", "downloadUrl"]
+    },
+    "FormItem": {
+      "title": "FormItem",
+      "description": "Borang Piawai Muat Turun Awam",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["Keahlian", "Kewangan", "Mesyuarat", "Permohonan"] },
+        "description": { "type": "string" },
+        "fileFormat": { "type": "string", "enum": ["PDF", "DOCX", "XLSX"] },
+        "fileSize": { "type": "string" },
+        "isPopular": { "type": "boolean" }
+      },
+      "required": ["id", "code", "title", "category", "description", "fileFormat", "fileSize"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Profil Pengguna Urus Setia Terdaftar",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "schoolIds": { "type": "array" },
+        "roles": { "type": "object" },
+        "defaultSchoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "schoolIds", "roles"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Undangan Keahliian Penyelaras atau Pemerhati Sekolah",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "role": { "type": "string", "enum": ["penyelaras", "pemerhati"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "inviterEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "schoolId", "schoolName", "role", "status"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Ahli Berdaftar Persatuan Ibu Bapa dan Guru (PIBG)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Guru", "Ibu Bapa", "Masyarakat", "NGO"] },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "status": { "type": "string", "enum": ["Aktif", "Tidak Aktif", "Digantung"] },
+        "role": { "type": "string" },
+        "positionId": { "type": "string" },
+        "joinedDate": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "name", "category", "email", "phone", "status", "role", "joinedDate"]
+    },
+    "CommitteePosition": {
+      "title": "CommitteePosition",
+      "description": "Jawatan Ahli Jawatankuasa Murni",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "title": { "type": "string" },
+        "assignedMemberId": { "type": "string" },
+        "categoryRequired": { "type": "string", "enum": ["Guru", "Ibu Bapa", "Masyarakat", "NGO"] },
+        "minCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Dipenuhi", "Kosong", "Tidak_Patuh"] },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "title", "categoryRequired", "minCount", "status"]
+    },
+    "Meeting": {
+      "title": "Meeting",
+      "description": "Minit / Notis Panggilan Mesyuarat Agung atau Khas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "title": { "type": "string" },
+        "dateTime": { "type": "string" },
+        "venue": { "type": "string" },
+        "agenda": { "type": "array" },
+        "expectedAttendees": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "title", "dateTime", "venue"]
+    },
+    "FinanceTx": {
+      "title": "FinanceTx",
+      "description": "Ledger Transaksi Kewangan PIBG",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["in", "out"] },
+        "date": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "description", "amount", "type", "date"]
+    },
+    "SchoolDoc": {
+      "title": "SchoolDoc",
+      "description": "Dokumen Pemfailan Pematuhan KPM Tambahan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["verified", "pending", "missing_or_draft"] },
+        "updatedAt": { "type": "string" },
+        "fileSize": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "name", "category", "status"]
+    },
+    "ComplianceAlert": {
+      "title": "ComplianceAlert",
+      "description": "Isyarat Gred Pematuhan dan Amaran Audit",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "title": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+        "description": { "type": "string" },
+        "actionPath": { "type": "string" },
+        "actionText": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "title", "dueDate", "severity", "description"]
+    }
+  },
+  "firestore": {
+    "/pibg_public_faqs/{faqId}": {
+      "schema": "FaqItem",
+      "description": "Soalan Lazim (FAQ) awam bagi tatacara tadbir urus dan perlembagaan PIBG."
+    },
+    "/pibg_public_documents/{docId}": {
+      "schema": "DocumentItem",
+      "description": "Surat Pekeliling Ikhtisas (SPI) dan perubatan perlembagaan utama."
+    },
+    "/pibg_public_forms/{formId}": {
+      "schema": "FormItem",
+      "description": "Borang-borang piawai muat turun bagi pengurusan kewangan atau keahlian."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Akaun dan peranan pengguna berdaftar dengan sekolah berkaitan."
+    },
+    "/invitations/{invitationId}": {
+      "schema": "Invitation",
+      "description": "Undangan rasmi kepada Guru Besar / Pegawai bersandarkan keesahan emel."
+    },
+    "/schools/{schoolId}/pibg_members/{memberId}": {
+      "schema": "Member",
+      "description": "Profil ahli PIBG di bawah sekolah tertentu."
+    },
+    "/schools/{schoolId}/pibg_committees/{posId}": {
+      "schema": "CommitteePosition",
+      "description": "Draf jawatankuasa murni dan status kelapangan kerusi."
+    },
+    "/schools/{schoolId}/pibg_meetings/{meetId}": {
+      "schema": "Meeting",
+      "description": "Minit mesyuarat agung tahunan berserta notis panggilan digital."
+    },
+    "/schools/{schoolId}/pibg_finances/{txId}": {
+      "schema": "FinanceTx",
+      "description": "Buku lejar digital transaksi kutipan sumbangan murni kebajikan."
+    },
+    "/schools/{schoolId}/pibg_documents/{docId}": {
+      "schema": "SchoolDoc",
+      "description": "Kabinet fail pemfailan tata kelola sekolah bagi semakan pejabat PPD JPN."
+    },
+    "/schools/{schoolId}/pibg_compliance_alerts/{alertId}": {
+      "schema": "ComplianceAlert",
+      "description": "Amaran tarikh audit kritikal dan semakan integriti dalaman."
+    }
+  }
+}

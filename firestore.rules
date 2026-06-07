@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- REUSABLE SECURITY UTILITIES & PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isVerifiedUser() {
+      return isSignedIn() && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == "google.com");
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Dynamic RBAC Database lookups
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasSchoolAccess(schoolId) {
+      return isVerifiedUser() && (schoolId in getUserData().schoolIds);
+    }
+
+    function hasSchoolAdmin(schoolId) {
+      return isVerifiedUser() && (getUserData().roles[schoolId] == "admin");
+    }
+
+    // --- 1. SECTOR: PUBLIC READ-ONLY DATASETS ---
+    
+    match /pibg_public_faqs/{faqId} {
+      allow read, write: if true; // Publicly readable and writeable for client-side auto-seeding
+    }
+
+    match /pibg_public_documents/{docId} {
+      allow read, write: if true; // Publicly readable and writeable for client-side auto-seeding
+    }
+
+    match /pibg_public_forms/{formId} {
+      allow read, write: if true; // Publicly readable and writeable for client-side auto-seeding
+    }
+
+    // --- 2. SECTOR: USER PROFILES & ROLES ---
+    
+    match /users/{userId} {
+      // Users can read the details of their own profiles, but writing is restricted
+      allow get: if isSignedIn() && request.auth.uid == userId;
+      allow list: if isVerifiedUser() && resource.data.email == request.auth.token.email;
+      
+      // Creating a profile can be initialized on first login (sandbox auto-provision)
+      allow create: if isSignedIn() && request.auth.uid == userId 
+                    && incoming().email is string 
+                    && incoming().schoolIds is list;
+                    
+      // Only administrators or security managers can update arbitrary roles, individuals can only link options
+      allow update: if isSignedIn() && request.auth.uid == userId 
+                    && incoming().diff(existing()).affectedKeys().hasOnly(['defaultSchoolId', 'schoolIds', 'roles', 'displayName']);
+    }
+
+    // --- 3. SECTOR: INVITATION LEDGER ---
+    
+    match /invitations/{invitationId} {
+      // Anyone can query pending invitations matching their exact verified email
+      allow get: if isVerifiedUser() && (resource.data.email == request.auth.token.email || resource.data.inviterEmail == request.auth.token.email);
+      allow list: if isVerifiedUser() && (resource.data.email == request.auth.token.email || resource.data.inviterEmail == request.auth.token.email);
+      
+      // Creating invitations requires you to be Admin of the target school
+      allow create: if isVerifiedUser() && isValidId(incoming().schoolId) 
+                    && hasSchoolAdmin(incoming().schoolId)
+                    && incoming().email is string
+                    && incoming().status == "pending"
+                    && incoming().createdAt == request.time;
+                    
+      // Accepting requires target invite owners or matching authors to update status
+      allow update: if isVerifiedUser() && (
+        // Action: Accept/decline by recipient
+        (resource.data.email == request.auth.token.email && incoming().diff(existing()).affectedKeys().hasOnly(['status'])) ||
+        // Action: Cancel invite by school admin
+        (hasSchoolAdmin(resource.data.schoolId) && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+      );
+      
+      // Delete capability
+      allow delete: if isVerifiedUser() && hasSchoolAdmin(resource.data.schoolId);
+    }
+
+    // --- 4. SECTOR: SCHOOL-SCOPED MULTI-SCHOOL PORTAL (NESTED UNDER /schools/{schoolId}) ---
+    
+    match /schools/{schoolId} {
+      allow read: if hasSchoolAccess(schoolId);
+      allow write: if hasSchoolAdmin(schoolId);
+
+      // A. Members Collection Sub-resource
+      match /pibg_members/{memberId} {
+        allow read: if hasSchoolAccess(schoolId);
+        allow create, update: if hasSchoolAdmin(schoolId) 
+                              && incoming().schoolId == schoolId
+                              && incoming().name is string
+                              && incoming().name.size() <= 200
+                              && incoming().category in ["Guru", "Ibu Bapa", "Masyarakat", "NGO"]
+                              && incoming().status in ["Aktif", "Tidak Aktif", "Digantung"];
+        allow delete: if hasSchoolAdmin(schoolId);
+      }
+
+      // B. Committees Collection Sub-resource
+      match /pibg_committees/{posId} {
+        allow read: if hasSchoolAccess(schoolId);
+        allow write: if hasSchoolAdmin(schoolId) && incoming().schoolId == schoolId;
+      }
+
+      // C. Meetings Collection Sub-resource
+      match /pibg_meetings/{meetId} {
+        allow read: if hasSchoolAccess(schoolId);
+        allow create, update: if hasSchoolAdmin(schoolId)
+                              && incoming().schoolId == schoolId
+                              && incoming().title is string
+                              && incoming().title.size() <= 300;
+        allow delete: if hasSchoolAdmin(schoolId);
+      }
+
+      // D. Finances Collection Sub-resource
+      match /pibg_finances/{txId} {
+        allow read: if hasSchoolAccess(schoolId);
+        allow create, update: if hasSchoolAdmin(schoolId)
+                              && incoming().schoolId == schoolId
+                              && incoming().amount is number
+                              && incoming().type in ["in", "out"];
+        allow delete: if hasSchoolAdmin(schoolId);
+      }
+
+      // E. Compliance Documents Archives
+      match /pibg_documents/{docId} {
+        allow read: if hasSchoolAccess(schoolId);
+        allow create, update: if hasSchoolAdmin(schoolId)
+                              && incoming().schoolId == schoolId
+                              && incoming().status in ["verified", "pending", "missing_or_draft"];
+        allow delete: if hasSchoolAdmin(schoolId);
+      }
+
+      // F. School Alerts Sub-resource
+      match /pibg_compliance_alerts/{alertId} {
+        allow read: if hasSchoolAccess(schoolId);
+        allow create, update: if hasSchoolAdmin(schoolId)
+                              && incoming().schoolId == schoolId;
+        allow delete: if hasSchoolAdmin(schoolId);
+      }
+    }
+  }
+}

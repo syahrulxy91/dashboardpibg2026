@@ -1,0 +1,6 @@
+{
+  "name": "Portal PIBG Gua Musang",
+  "description": "Portal pentadbiran dan pengurusan PIBG bersepadu Gua Musang untuk mengurus ahli, mesyuarat, kewangan, pematuhan, dan dokumen secara digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
