@@ -5,26 +5,59 @@ import { SchoolShell } from "../components/layout/SchoolShell";
 import { ProtectedRoute, AuthLoadingScreen } from "./ProtectedRoute";
 import { RoleGuard } from "./RoleGuard";
 import { useAuth } from "../features/auth/AuthProvider";
+import { lazyWithPreload } from "../lib/lazyPreload";
 
-// Public Pages Imports
+// Public Pages Imports (statically load target landing)
 import { HomePage } from "../pages/public/HomePage";
-import { PanduanPage } from "../pages/public/PanduanPage";
-import { DokumenPage } from "../pages/public/DokumenPage";
-import { BorangPage } from "../pages/public/BorangPage";
-import { FaqPage } from "../pages/public/FaqPage";
-import { LoginSekolahPage } from "../pages/public/LoginSekolahPage";
 
-// School Pages Imports
-import { DashboardPage } from "../pages/school/DashboardPage";
-import { MembersPage } from "../pages/school/MembersPage";
-import { CommitteePage } from "../pages/school/CommitteePage";
-import { MeetingsPage } from "../pages/school/MeetingsPage";
-import { FinancePage } from "../pages/school/FinancePage";
-import { AuditPage } from "../pages/school/AuditPage";
-import { DocumentsPage } from "../pages/school/DocumentsPage";
-import { CompliancePage } from "../pages/school/CompliancePage";
-import { AccessPage } from "../pages/school/AccessPage";
-import { SchoolSettingsPage } from "../pages/school/SchoolSettingsPage";
+// Lazy Preload Public Pages
+export const PanduanPage = lazyWithPreload(() =>
+  import("../pages/public/PanduanPage").then((m) => ({ default: m.PanduanPage }))
+);
+export const DokumenPage = lazyWithPreload(() =>
+  import("../pages/public/DokumenPage").then((m) => ({ default: m.DokumenPage }))
+);
+export const BorangPage = lazyWithPreload(() =>
+  import("../pages/public/BorangPage").then((m) => ({ default: m.BorangPage }))
+);
+export const FaqPage = lazyWithPreload(() =>
+  import("../pages/public/FaqPage").then((m) => ({ default: m.FaqPage }))
+);
+export const LoginSekolahPage = lazyWithPreload(() =>
+  import("../pages/public/LoginSekolahPage").then((m) => ({ default: m.LoginSekolahPage }))
+);
+
+// Lazy Preload School module Pages
+export const DashboardPage = lazyWithPreload(() =>
+  import("../pages/school/DashboardPage").then((m) => ({ default: m.DashboardPage }))
+);
+export const MembersPage = lazyWithPreload(() =>
+  import("../pages/school/MembersPage").then((m) => ({ default: m.MembersPage }))
+);
+export const CommitteePage = lazyWithPreload(() =>
+  import("../pages/school/CommitteePage").then((m) => ({ default: m.CommitteePage }))
+);
+export const MeetingsPage = lazyWithPreload(() =>
+  import("../pages/school/MeetingsPage").then((m) => ({ default: m.MeetingsPage }))
+);
+export const FinancePage = lazyWithPreload(() =>
+  import("../pages/school/FinancePage").then((m) => ({ default: m.FinancePage }))
+);
+export const AuditPage = lazyWithPreload(() =>
+  import("../pages/school/AuditPage").then((m) => ({ default: m.AuditPage }))
+);
+export const DocumentsPage = lazyWithPreload(() =>
+  import("../pages/school/DocumentsPage").then((m) => ({ default: m.DocumentsPage }))
+);
+export const CompliancePage = lazyWithPreload(() =>
+  import("../pages/school/CompliancePage").then((m) => ({ default: m.CompliancePage }))
+);
+export const AccessPage = lazyWithPreload(() =>
+  import("../pages/school/AccessPage").then((m) => ({ default: m.AccessPage }))
+);
+export const SchoolSettingsPage = lazyWithPreload(() =>
+  import("../pages/school/SchoolSettingsPage").then((m) => ({ default: m.SchoolSettingsPage }))
+);
 
 /**
  * SchoolRedirector checks User claims and automatically routes the general

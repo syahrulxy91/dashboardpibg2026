@@ -1,7 +1,8 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { PublicHeader } from "./PublicHeader";
 import { PublicFooter } from "./PublicFooter";
+import { AuthLoadingScreen } from "../../routes/ProtectedRoute";
 
 export const PublicLayout: React.FC = () => {
   return (
@@ -11,7 +12,9 @@ export const PublicLayout: React.FC = () => {
 
       {/* Primary scrollable container slot */}
       <main className="flex-grow">
-        <Outlet />
+        <Suspense fallback={<AuthLoadingScreen />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* Foot banner */}

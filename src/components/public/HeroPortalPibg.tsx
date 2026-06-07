@@ -1,9 +1,17 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowRight, LogIn, ShieldAlert, Award, FileText } from "lucide-react";
+import { LoginSekolahPage } from "../../routes/router";
 
 export const HeroPortalPibg: React.FC = () => {
+  // Proactively fetch the login chunk in the background after the landing is fully stable
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      LoginSekolahPage.preload().catch(() => {});
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <div className="relative overflow-hidden bg-radial from-slate-50 to-white py-16 sm:py-24 border-b border-slate-100">
       {/* Absolute decorative minimal shapes */}
@@ -53,6 +61,9 @@ export const HeroPortalPibg: React.FC = () => {
           <Link
             to="/login"
             id="cta-log-masuk-sekolah"
+            onMouseEnter={() => LoginSekolahPage.preload()}
+            onFocus={() => LoginSekolahPage.preload()}
+            onTouchStart={() => LoginSekolahPage.preload()}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-lg shadow-sm hover:shadow-md transition-all group scale-100 hover:scale-[1.02] active:scale-[0.98]"
           >
             <LogIn className="h-4.5 w-4.5 group-hover:translate-x-0.5 transition-transform" />

@@ -7,6 +7,7 @@ import { PublicFormList } from "../../components/public/PublicFormList";
 import { ProcessGuideCards } from "../../components/public/ProcessGuideCards";
 import { PublicFaqAccordion } from "../../components/public/PublicFaqAccordion";
 import { BookOpen, ExternalLink, ShieldAlert, LogIn, Sparkles, Scale, Info } from "lucide-react";
+import { LoginSekolahPage } from "../../routes/router";
 
 export const HomePage: React.FC = () => {
   return (
@@ -176,7 +177,13 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
             <div className="flex flex-wrap gap-4 relative z-10 w-full sm:w-auto shrink-0">
-              <Link to="/login" className="w-full sm:w-auto">
+              <Link
+                to="/login"
+                onMouseEnter={() => LoginSekolahPage.preload()}
+                onFocus={() => LoginSekolahPage.preload()}
+                onTouchStart={() => LoginSekolahPage.preload()}
+                className="w-full sm:w-auto"
+              >
                 <button className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-lg transition-all scale-100 hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
                   <LogIn className="h-4.5 w-4.5" />
                   <span>Log Masuk Pentadbir</span>

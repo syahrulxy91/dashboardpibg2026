@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, GraduationCap, Lock } from "lucide-react";
+import { LoginSekolahPage } from "../../routes/router";
 
 export const PublicHeader: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -61,6 +62,9 @@ export const PublicHeader: React.FC = () => {
               <Link
                 to="/login"
                 id="header-log-masuk-sekolah"
+                onMouseEnter={() => LoginSekolahPage.preload()}
+                onFocus={() => LoginSekolahPage.preload()}
+                onTouchStart={() => LoginSekolahPage.preload()}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] tracking-wider"
               >
                 <Lock className="h-3.5 w-3.5" />
@@ -104,6 +108,9 @@ export const PublicHeader: React.FC = () => {
               <Link
                 to="/login"
                 onClick={() => setIsOpen(false)}
+                onMouseEnter={() => LoginSekolahPage.preload()}
+                onFocus={() => LoginSekolahPage.preload()}
+                onTouchStart={() => LoginSekolahPage.preload()}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-base font-bold shadow-sm cursor-pointer tracking-wider"
               >
                 <Lock className="h-4.5 w-4.5" />

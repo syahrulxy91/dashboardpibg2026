@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { SchoolSidebar } from "./SchoolSidebar";
 import { SchoolTopbar } from "./SchoolTopbar";
+import { AuthLoadingScreen } from "../../routes/ProtectedRoute";
 
 export const SchoolShell: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -19,7 +20,9 @@ export const SchoolShell: React.FC = () => {
         {/* Dynamic child router view section */}
         <main className="flex-1 overflow-y-auto px-4 py-8 md:px-8">
           <div className="max-w-7xl mx-auto">
-            <Outlet />
+            <Suspense fallback={<AuthLoadingScreen />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>
